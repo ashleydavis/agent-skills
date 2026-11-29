@@ -1,0 +1,9 @@
+/1s
+
+What it is for: getting a quick answer to a question in exactly one sentence.
+
+How to use it: type /1s followed by your question, for example "/1s why did the build fail?".
+
+What you get back: one answer, in one sentence, in simple clear English. It uses as little jargon as possible, never uses terms the agent invented itself, and has no filler such as a preamble, caveats or offers.
+
+What it does not do: it does not edit files, run commands or create anything. It only answers.
