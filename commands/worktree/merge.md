@@ -9,7 +9,7 @@ Steps:
 0. **Print the goal and stop.** Work out the worktrees to merge (step 2) and the branch each main checkout is on. Then print this goal in a fenced block, with one line asking the user to set it, with `<worktrees>` replaced by each worktree's path and branch and `<branches>` by each main checkout's path and branch. Use no tool in that message. After printing it, end your turn and do nothing else until the user has set the goal. Write and print every goal by the rules in `~/agent-config/rules/goals.md`.
 
    ```
-   Merge <worktrees> into <branches>. This is achieved when the transcript shows, after the last edit: each of those branches contains its worktree's commits, builds and passes its tests; each worktree is removed; each worktree branch is deleted. Stopping for any reason other than achieving this is unacceptable.
+   Merge <worktrees> into <branches>. This is achieved when the transcript shows, after the last edit: each of those branches contains its worktree's commits; each worktree's tests passed after the update; each worktree is removed; each worktree branch is deleted. Stopping for any reason other than achieving this is unacceptable.
    ```
 
 1. Run `git worktree list --porcelain` to identify all active worktrees. Show the list to the user.
@@ -28,7 +28,7 @@ Steps:
    ```
    Run this. Do not decide up front that it will be refused because you are in a worktree. After running, verify the main branch HEAD has advanced by checking `git -C <main-repo-path> log --oneline -1` and confirming it matches the worktree's tip commit.
 
-   Then prove the main branch itself builds and passes: in the main checkout, run the project's own install (`bun install` and the like, which updates dependencies the worktree changed, such as a git dependency moved to a new tag), then its canonical full test command. The worktree's test run is not this proof, because the main checkout has its own installed dependencies. A failure here is fixed like any other and the tests rerun until they pass.
+   Do not build, install or run tests in the main checkout: the human may be working there. Any tests this command needs are the ones step 5 runs in the worktree after the update.
 
    **`receive.denyCurrentBranch` is banned. Never set it, in any scope, for any reason, including to get this step to work.** Pushing into a checked-out branch was once suggested here as a fallback, and it is not one: the setting is repository-level, every worktree shares it, and it outlives the merge that introduced it, so a one-off workaround silently changes what every later push into this repository does. It is also a git configuration change, which is banned on its own terms.
 
