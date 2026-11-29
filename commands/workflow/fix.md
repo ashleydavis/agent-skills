@@ -39,6 +39,7 @@ The one thing that ends the loop early is genuinely needing the human: a decisio
 ## Rules for this work
 
 - All work happens in a git worktree. Never change the main checkout, and never commit to the branch it is on.
+- Every fix is made in a new worktree on a new branch, made in step 4 by this run of the command. Never reuse a worktree that already exists, whatever its name, branch or state, including one the session is already in. If the session is in one, leave it with `ExitWorktree` (`keep`) and make a new one.
 - You may commit and push from the worktree while the workflow is failing. Pushing is how you get a workflow run.
 - Do not commit or push anything while any workflow run of the current commit is still running. Every push starts every workflow again, so a push while runs are going burns GitHub minutes on runs nobody will read. Prepare fixes in the working tree as failures come in, uncommitted, and commit and push them once every run has finished.
 - Fix only what failed. Never add a change to how the workflows run that the human did not ask for, such as a step that cancels the run when a job fails, however useful it looks. That is a workaround, and it needs the human's approval first.
@@ -97,6 +98,8 @@ gh run list --limit 60 --json databaseId,conclusion,createdAt,displayTitle
 ### 4. Make the worktree
 
 Make the worktree only once a fix is known to be needed: a run of the current commit has finished with the conclusion failure, and you have read that failure. A failure on an older commit, a run still in progress, and a run still in progress with a job that has already failed are none of them that. If the run of the current commit passes, no worktree is made.
+
+Always make a new worktree with a new branch. Never reuse an existing one.
 
 Read the project's instructions for how worktrees are made here, because some projects require a form other than the default, and follow that. Otherwise:
 
