@@ -45,6 +45,8 @@ For each statement, in file order, give:
 
 ## 4. When the human asks for a change
 
-- Make it in the working tree straight away, in every copy of the policy that has to stay the same, then show the changed statement again.
+- This covers every change made in reply to the human, including a fix for a comment they say is unclear or wrong.
+- Make it in the working tree straight away, in every copy of the policy that has to stay the same.
+- In the same message, show the changed statement again in full, laid out as in section 3, without waiting for `s`. Never show only the changed comment or text.
 - Before splitting a statement or adding text that IAM keeps, measure the policy as IAM counts it: comments stripped, placeholders filled in, no whitespace. Check it against the limit that applies (10,240 characters across a role's inline policies, 6,144 for a managed policy). Refuse a change that would go over, and say how close the policy is.
 - Check the file still parses and that no permission was added or lost, then carry on from the same statement.
