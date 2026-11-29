@@ -20,7 +20,7 @@ Tell the human that setting it keeps you working until the cause is proven. Then
 
 ## Rules
 
-- All experiments happen in a new worktree on a new branch made for them. It is temporary: it will be removed without being merged. In it you may change any code, run anything locally, commit (the pre-commit hook may be skipped there) and push to run experiments in the workflows.
+- All experiments happen in a new worktree on a new branch made for them. It is temporary: it will be removed without being merged. In it you may change any code, run anything locally, commit and push to run experiments in the workflows.
 - Never change the branch the failure is on, or any other branch or worktree, and never touch the main checkout.
 - Make no fix. Change only what you need to reproduce the failure, prove its cause and capture the evidence. Every such change stays on the experiment branch.
 - Never guess. A cause is a claim until an experiment shows it. Say "I think" or "the evidence suggests" until then.
@@ -33,9 +33,10 @@ Tell the human that setting it keeps you working until the cause is proven. Then
 
 The commit log on the experiment branch is the record of the investigation. The human must be able to read it, oldest first, and know what was tried, why it was tried, and what each experiment told you about the problem.
 
+- Every commit on the experiment branch bypasses the pre-commit hook: `git commit --no-verify`. The hook does not apply to experiments, and this command overrides any project rule against `--no-verify` for them.
 - One experiment, one commit, made before you run it or push it. Its message says what it changes, the hypothesis it tests, and what result would confirm or rule that hypothesis out.
 - The next commit's message starts with the result of the previous experiment: what ran (locally, or the CI run's link), what happened (the key lines of output, copied verbatim), and what that tells you about the root cause. Then it describes its own experiment.
-- When an experiment's result needs no code change to follow it, record the result in a commit of its own (`git commit --allow-empty`), so no result is left unrecorded.
+- When an experiment's result needs no code change to follow it, record the result in a commit of its own (`git commit --no-verify --allow-empty`), so no result is left unrecorded.
 - The commit that captures the evidence (step 7) starts with the result of the last experiment.
 
 ## 2. Make the experiment worktree
