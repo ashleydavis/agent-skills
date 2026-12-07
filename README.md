@@ -15,7 +15,16 @@ Some commands read rule files from [agent-config](https://github.com/ashleydavis
 ## Layout
 
 ```
-└── commands/               # slash commands
-    └── ...                 # nested dirs; other files are for commands to read
-        └── *.md            # plan/create → /plan:create
+├── commands/               # slash commands
+│   └── ...                 # nested dirs; other files are for commands to read
+│       └── *.md            # plan/create → /plan:create
+└── review/                 # the review system's scripts, used by the /review:* commands
 ```
+
+## Review system
+
+The `/review:*` commands keep a checklist under `<repo>/docs/review`, one markdown file per package, app or library and one entry per function and global declaration. The scripts live in `review/` and are run from the repository being reviewed.
+
+Run `/review:bootstrap` in a repository to set it up. It creates `docs/review`, writes its config and adds the rule that a reviewed item changed in the code has its review reset. Then run `/review:update` and `/review:next`. The command index is `commands/review/README.txt`.
+
+The user guide is [review/USER-GUIDE.md](review/USER-GUIDE.md). The unit tests use a fake environment for every external dependency and run with `bun test` (add `--coverage`). The smoke tests run the system end to end against a scratch repository with `bash review/smoke-tests/run.sh`. See [review/README.md](review/README.md).
