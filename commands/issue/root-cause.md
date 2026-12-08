@@ -6,6 +6,8 @@ This command works only on this machine. **It is not authorized to run any git c
 
 Work only on what shows the failure: the failing test, app, feature, CLI command and code path. Never compile, test or run anything unrelated to it (other platforms, other suites, the full test run, other apps). Doing so wastes time on purpose.
 
+**The root cause is the condition that made the failure possible, not the nearest step before it.** A cause that only names the immediate step, such as an error that was thrown, a timeout that fired, a limit that was reached or a process that exited, is not the root cause. Ask why that step happened, then why the condition that produced it existed, and keep going until you reach a cause whose removal stops the failure. Stopping at the immediate cause is a failure to carry out this command, whatever the evidence around it shows.
+
 **Print the goal and stop.** Before anything else, name the failure from `$ARGUMENTS` and the conversation (when it cannot be named, ask the one question in step 1 first). Write and print every goal by the rules in `~/agent-config/rules/goals.md`. Then print this for the human to set, ready to copy, with `<failure>` replaced by a short description of the failure:
 
 ```
