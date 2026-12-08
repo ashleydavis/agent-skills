@@ -18,8 +18,13 @@ Some commands read rule files from [agent-config](https://github.com/ashleydavis
 ├── commands/               # slash commands
 │   └── ...                 # nested dirs; other files are for commands to read
 │       └── *.md            # plan/create → /plan:create
-└── review/                 # the review system's scripts, used by the /review:* commands
+├── review/                 # the review system's scripts, used by the /review:* commands
+└── scripts/                # scripts the commands run, each documented by the .md beside it
 ```
+
+## Memory tracking
+
+`/memory:run <command>` runs any command line program through `scripts/track-memory.sh`, which samples its memory every two seconds, stops it at an optional time limit, and draws a PNG graph. A run with no time limit runs until the command ends on its own. The script and its options are documented in [scripts/track-memory.md](scripts/track-memory.md); the command is described in `commands/memory/run.README.txt`.
 
 ## Review system
 

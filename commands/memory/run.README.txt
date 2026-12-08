@@ -1,0 +1,9 @@
+/memory:run
+
+What it is for: running any command line program while recording its memory usage over time, then drawing a PNG graph of the recording.
+
+How to use it: type /memory:run followed by the command and its arguments, for example "/memory:run sleep 30" or "/memory:run my-program --flag value". The options of track-memory.sh (--interval, --timeout, --out, --name) go before the command and are described in ~/agent-skills/scripts/track-memory.md.
+
+What you get back: the command's exit status, whether the time limit stopped it, the peak memory it reached, and the paths of the memory CSV, the PNG graph and the command's log. A run with no --timeout runs until the command ends on its own.
+
+What it does not do: it does not change the command, and it does not run it a second time. Without google-chrome it records the CSV but draws no graph.
