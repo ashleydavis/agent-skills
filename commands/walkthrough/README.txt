@@ -3,6 +3,8 @@ walkthrough
 /walkthrough:start [<the-topic>]
 /walkthrough:show
 /walkthrough:next
+/walkthrough:pause
+/walkthrough:end
 /walkthrough:resume [<list-file>]
 /walkthrough:restart
 /walkthrough:save
@@ -24,6 +26,11 @@ At each item, type:
     d            drop the item from the list and move on
 
 Ask questions or ask for changes at any item; the walkthrough stays on it.
+
+/walkthrough:pause sets the walkthrough aside at its current item, so other work
+can go on without the letters above being read as walkthrough marks.
+/walkthrough:resume picks it up at the same item. /walkthrough:end ends the
+walkthrough, keeping the marks already written.
 
 A generated list is saved under docs/ when you run /walkthrough:save or when you
 first mark an item. You approve the file name before it is written. Marks go
