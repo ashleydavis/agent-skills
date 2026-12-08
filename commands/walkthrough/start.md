@@ -11,3 +11,4 @@ Read `~/agent-config/rules/walkthroughs.md` first and follow it for the rest of 
 2. **Find or build the list.** When the topic names a markdown file that holds the list, read that file. Otherwise generate the list from the topic. Save nothing yet.
 3. **Replace any walkthrough in progress** in this conversation with this one.
 4. **Show the first item**, with the item count, in the format under "Showing an item" in the walkthrough rules, ending with the `Type:` list of shortcuts. Then stop and wait.
+5. **Write marks to the list alone.** `a`, `r` and `d` change the list and nothing else: never the code or docs an item is about, even when the item is a decision awaiting approval. Change those only when the human asks for that change. When a mark comes and the list is not saved yet, make the list file without asking.
