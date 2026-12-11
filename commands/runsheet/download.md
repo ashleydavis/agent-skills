@@ -1,6 +1,6 @@
 Download the latest Confluence runsheet into a local markdown file under `runsheets/`. Can create a new local file or refresh an existing one.
 
-Follow the runsheet style guide available in `~/notes` for local mirror / publishing conventions.
+Read `~/agent-config/rules/runsheets.md` first and follow it.
 
 ## Steps
 

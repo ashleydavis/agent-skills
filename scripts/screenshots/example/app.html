@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!--
+    A small app for the example shots file: a sign-in form, then a list of orders that the page
+    fetches from https://api.example.com/orders. The example mocks that HTTP request, so the page
+    runs offline with test data.
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Orders</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: system-ui, sans-serif;
+            background: #f3f4f6;
+            color: #111827;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 24px;
+            background: #1e3a8a;
+            color: #ffffff;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+        main {
+            padding: 32px 24px;
+        }
+        .card {
+            width: 320px;
+            margin: 0 auto;
+            padding: 24px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 16px;
+            border: 1px solid #9ca3af;
+            border-radius: 4px;
+            font-size: 15px;
+        }
+        button {
+            padding: 8px 16px;
+            border: 0;
+            border-radius: 4px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        table {
+            width: 480px;
+            border-collapse: collapse;
+            background: #ffffff;
+        }
+        th, td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+        .error {
+            color: #b91c1c;
+        }
+        [hidden] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Orders</h1>
+        <span id="user"></span>
+    </header>
+    <main>
+        <form id="sign-in" class="card">
+            <label for="token">Access token</label>
+            <input id="token" type="password" autocomplete="off">
+            <button id="sign-in-button" type="submit">Sign in</button>
+        </form>
+        <section id="orders" hidden>
+            <table>
+                <thead>
+                    <tr><th>Order</th><th>Customer</th><th>Status</th></tr>
+                </thead>
+                <tbody id="order-rows"></tbody>
+            </table>
+            <p><button id="refresh" type="button">Refresh</button></p>
+        </section>
+        <p id="error" class="error" hidden></p>
+    </main>
+    <script>
+        async function loadOrders() {
+            const response = await fetch("https://api.example.com/orders", {
+                headers: {
+                    Authorization: `Bearer ${document.getElementById("token").value}`,
+                },
+            });
+            if (!response.ok) {
+                const error = document.getElementById("error");
+                error.textContent = `The orders service returned HTTP ${response.status}.`;
+                error.hidden = false;
+                return;
+            }
+            const body = await response.json();
+            const rows = document.getElementById("order-rows");
+            rows.replaceChildren();
+            for (const order of body.orders) {
+                const row = document.createElement("tr");
+                row.className = "order";
+                for (const value of [order.id, order.customer, order.status]) {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.append(cell);
+                }
+                rows.append(row);
+            }
+            document.getElementById("user").textContent = `Signed in as ${body.user}.`;
+            document.getElementById("sign-in").hidden = true;
+            document.getElementById("orders").hidden = false;
+        }
+
+        document.getElementById("sign-in").addEventListener("submit", event => {
+            event.preventDefault();
+            loadOrders().catch(error => {
+                const element = document.getElementById("error");
+                element.textContent = `Loading the orders failed: ${error.message}.`;
+                element.hidden = false;
+            });
+        });
+    </script>
+</body>
+</html>

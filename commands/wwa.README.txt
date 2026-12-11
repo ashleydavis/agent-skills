@@ -1,0 +1,9 @@
+/wwa
+
+What it is for: asking "where we at?" to get the state of the work in the conversation.
+
+How to use it: type /wwa with no arguments.
+
+What you get back: where the work is, what has been done, what is left to do, the plan step we are on when the work follows a plan, and the walkthrough item we are on when a walkthrough is in progress, then the next action and who takes it. The agent checks git, the plan and the walkthrough list before answering, so the answer reflects their current state.
+
+It only answers. It changes nothing and starts no work.

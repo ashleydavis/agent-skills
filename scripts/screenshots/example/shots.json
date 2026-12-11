@@ -1,0 +1,97 @@
+{
+    "outputDir": "screenshots",
+    "shots": [
+        {
+            "name": "sign-in",
+            "url": "app.html",
+            "viewport": {
+                "width": 900,
+                "height": 360
+            },
+            "annotations": [
+                {
+                    "selector": "#token",
+                    "number": 1,
+                    "label": "Paste your access token.",
+                    "side": "right",
+                    "arrow": true
+                },
+                {
+                    "selector": "#sign-in-button",
+                    "number": 2,
+                    "label": "Click Sign in.",
+                    "side": "bottom"
+                }
+            ]
+        },
+        {
+            "name": "orders",
+            "url": "app.html",
+            "viewport": {
+                "width": 900,
+                "height": 600
+            },
+            "mocks": [
+                {
+                    "url": "https://api.example.com/orders*",
+                    "method": "GET",
+                    "json": {
+                        "user": "test-user",
+                        "orders": [
+                            {
+                                "id": "A-1001",
+                                "customer": "Test Customer One",
+                                "status": "Shipped"
+                            },
+                            {
+                                "id": "A-1002",
+                                "customer": "Test Customer Two",
+                                "status": "Packing"
+                            }
+                        ]
+                    }
+                }
+            ],
+            "actions": [
+                {
+                    "action": "type",
+                    "selector": "#token",
+                    "text": "example-token"
+                },
+                {
+                    "action": "click",
+                    "selector": "#sign-in-button"
+                },
+                {
+                    "action": "waitFor",
+                    "selector": "tr.order"
+                }
+            ],
+            "crop": {
+                "x": 0,
+                "y": 0,
+                "width": 900,
+                "height": 300
+            },
+            "annotations": [
+                {
+                    "selector": "#orders table",
+                    "number": 1,
+                    "label": "The orders come from the API.",
+                    "side": "right",
+                    "arrow": true
+                },
+                {
+                    "selector": "#refresh",
+                    "number": 2
+                },
+                {
+                    "selector": "#user",
+                    "label": "Shows who is signed in.",
+                    "side": "left",
+                    "arrow": true
+                }
+            ]
+        }
+    ]
+}

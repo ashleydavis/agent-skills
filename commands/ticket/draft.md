@@ -2,6 +2,8 @@ Draft a Jira ticket as a local markdown file for review. Research the code first
 
 The output of this command is a file, not a Jira issue. `/ticket:publish` is what puts it on Jira.
 
+Follow `~/agent-config/rules/tickets.md` throughout.
+
 ## Defaults
 
 These are decided here, not at publish time. `/ticket:publish` only enforces them.
@@ -28,14 +30,7 @@ These are decided here, not at publish time. `/ticket:publish` only enforces the
 
 3. **Treat all of it as the report, not as the truth.** Note who reported it, who asked for what, and any ticket keys, PR links or change requests mentioned, they become the Related work section.
 
-4. **Verify every technical claim against the source before writing anything.** A pasted report is someone's reading of the code and is often partly wrong or incomplete. Find the relevant checkout (look in sibling ticket directories if the current one is empty), confirm the quoted code really says what the report says, and record the commit hash and date so staleness is visible. If you cannot find the source, say so in the draft rather than repeating the report as fact.
-
-   While you are in there, look for the things a report almost never mentions:
-
-   - **A second implementation of the same thing.** Grep for the function name across the tree. Duplicated resolvers, parsers and helpers drift, and a fix applied to one of them does not stop the bug.
-   - **An existing precedent for the fix.** The codebase often already does the right thing somewhere. Point the ticket at it, it makes the fix concrete and consistent.
-   - **The neighbouring code paths with the same defect.** If one branch falls through silently, check its siblings.
-   - **Which command surfaces the problem to a user**, and whether it could surface it better.
+4. **Verify every technical claim against the source before writing anything**, as `tickets.md` says. Find the relevant checkout (look in sibling ticket directories if the current one is empty) and record the commit hash and date. Also find **which command surfaces the problem to a user**, and whether it could surface it better.
 
 5. **Check the test harness.** Find the unit tests and the smoke tests. Look for an existing fixture convention that new cases can slot into, for example a directory of error examples that a test discovers automatically. Read the assertions, not just the test names: a test that only checks an exit code and throws the output away does not prove the error message is any good, and if the ticket is about error messages that is worth calling out as part of the work.
 
@@ -58,7 +53,7 @@ These are decided here, not at publish time. `/ticket:publish` only enforces the
    - **Implementation notes**: constraints, things that will bite, follow-ups worth splitting out.
    - **Test plan**: unit tests, then a **Smoke tests** subsection. Cover the fix, the deploy or runtime path as well as the validation path, the message text and not just the failure, and a passing case that proves the new error is not over-eager.
    - **Acceptance criteria**: one bullet per observable outcome. Name the custom field it goes into.
-   - **Related work**: linked tickets, PRs and change requests, each as `[label](url)`. The `url` must be an `https://` address a reader can open from Jira, **or** a local file that is itself a draft due to be published online (another `*-ticket-draft.md`, a Confluence draft, a doc that will get a public URL). Add a `TODO: replace with the published URL` note right next to that reference, so publish knows to swap it for the live link. Working files that will never be published (implementation plans, notes, checkouts) do not go here. Never state the status of a PR (open, in review, approved, merged, checks passing): it changes straight after publishing and the link already shows it.
+   - **Related work**: linked tickets, PRs and change requests, linked as `tickets.md` says. Working files that will never be published (implementation plans, notes, checkouts) do not go here.
    - **Notes for me, not for the ticket**: everything that must not be published. Source staleness and the commit you read, anything you could not verify, findings nobody in the thread has seen yet and should be told about first, fields still marked TBC, and pointers to local files that will stay local.
 
 8. **Report.** Print the file path and a short summary of what you found that the original report did not. If the scope you uncovered is bigger than the story points suggest, say so rather than quietly resizing it.
@@ -70,8 +65,6 @@ These are decided here, not at publish time. `/ticket:publish` only enforces the
 - Never leave a TBC unmarked, and never invent a project key, epic or assignee to fill one in. A ticket does not have to be assigned: an assignee nobody has named is written as "Unassigned", not TBC.
 - Never pick a non-Story issue type on your own.
 - Never finish a draft without story points and acceptance criteria.
-- Never put secrets, credentials, internal hostnames or account ids in the draft.
-- Every URL uses `[label](url)`. No bare URLs, no URLs in backticks.
+- Never put secrets, credentials or internal hostnames in the draft.
 - Never use em dashes in the draft. Use a period, comma, colon, or parentheses instead.
-- Never put a local file or directory that will stay local in any section that will be published. Relative links, `docs/plans/…`, ticket working directories, `~/…`, and `file://` are dead on Jira. Exception: the target is itself a draft that will be published online. Then the local link may appear in a publishable section, but only with a `TODO: replace with the published URL` note right next to it, and it **must** be rewritten to the live `https://` URL after that draft is published. Files and directories that will never get a public URL belong only in **Notes for me, not for the ticket**.
-- Never add a "still to do", "next steps" or "TODO" section, or any other list of remaining work, to a section that will be published unless the human explicitly lists those steps. The `TODO: replace with the published URL` link note is not such a section. Remind the human of outstanding work in the chat instead.
+- Files and directories that will never get a public URL belong only in **Notes for me, not for the ticket**.

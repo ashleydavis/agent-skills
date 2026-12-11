@@ -56,12 +56,11 @@ Everything else proceeds without asking.
 
 ## Hard stops
 
-- Never publish a draft that still contains TBC, or the "Notes for me" section, or anything from it.
+Follow `~/agent-config/rules/tickets.md`, which covers links, TBCs, invented values and lists of remaining work. In addition:
+
+- Never publish the "Notes for me" section, or anything from it.
 - Never create an issue without story points and acceptance criteria.
 - Never change the issue type yourself, in either direction.
-- Never invent a field value, an account id, an epic or a link. Look it up or ask.
+- Never invent an account id. Look it up or ask.
 - Never guess a `customfield_*` id from memory. Read it from the issue type metadata for that project.
 - Never assume the body landed somewhere a reader will see it. Confirm the field is on the issue type's screen.
-- Never post bare or backtick-wrapped URLs. Always `[label](url)`.
-- Never publish a local file that will stay local. Related work and the description may only link `https://` URLs a reader can open from Jira, except a local draft that is about to be published — and that path must be replaced with the live URL as soon as it exists.
-- Never publish a "still to do", "next steps" or "TODO" section, or any other list of remaining work, unless the human explicitly listed those steps for the ticket.

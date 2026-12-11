@@ -32,7 +32,7 @@ can go on without the letters above being read as walkthrough marks.
 /walkthrough:resume picks it up at the same item. /walkthrough:end ends the
 walkthrough, keeping the marks already written.
 
-A generated list is saved under docs/ when you run /walkthrough:save or when you
+A generated list is saved under docs/walkthroughs/ when you run /walkthrough:save or when you
 first mark an item. You approve the file name before it is written. Marks go
 under each item in the file, so /walkthrough:resume in a later session picks up
 at the first item with no status.

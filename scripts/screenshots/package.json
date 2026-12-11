@@ -1,0 +1,21 @@
+{
+    "name": "screenshots",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "shots": "bun src/take-screenshots.ts",
+        "example": "bun src/take-screenshots.ts example/shots.json",
+        "test": "jest",
+        "typecheck": "tsc --noEmit"
+    },
+    "dependencies": {
+        "puppeteer-core": "26.1.0"
+    },
+    "devDependencies": {
+        "@jest/globals": "30.5.2",
+        "@types/node": "26.6.11",
+        "jest": "30.5.2",
+        "ts-jest": "29.4.15",
+        "typescript": "6.0.3"
+    }
+}

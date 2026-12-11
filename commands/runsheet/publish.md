@@ -1,6 +1,6 @@
 Publish a local runsheet markdown file under `runsheets/` to Confluence. Updates an existing page when the local file has a Confluence page id. Creates a new page when it does not.
 
-Follow the runsheet style guide available in `~/notes` for how to publish (including TOC, titles, comments, and links).
+Read `~/agent-config/rules/runsheets.md` first and follow it, including its rules on publishing to Confluence.
 
 If this was requested as part of a review, wait until the human says the review is finished. Do not publish mid-review.
 
@@ -34,7 +34,7 @@ If this was requested as part of a review, wait until the human says the review 
    - **If live version is greater than `Version at download`, STOP.** Report both version numbers, the live page URL, who last updated if available, and that publishing would overwrite newer Confluence edits. Do not update the page. Suggest `/runsheet/download` to refresh the local copy, then re-apply local edits.
    - If versions are equal, or live is older/equal to the recorded download version, continue.
 
-   Then publish the markdown. Strip only the local metadata HTML comment (and any leading `# Title` / `DO NOT PUBLISH` blocks per the style guide). Call `updateConfluencePage` with:
+   Then publish the markdown. Strip only the local metadata HTML comment (and any leading `# Title` / `DO NOT PUBLISH` blocks per the runsheet rules). Call `updateConfluencePage` with:
    - `contentFormat: "markdown"`
    - `pageId` from the local metadata
    - the remaining markdown as `body`
@@ -50,7 +50,7 @@ If this was requested as part of a review, wait until the human says the review 
    - Resolve `cloudId` via `getAccessibleAtlassianResources` if needed.
    - Confirm the space (`getConfluenceSpaces` with `keys`, or from the parent page). Resolve a parent title with `searchConfluenceUsingCql`; resolve a parent URL or id with `getConfluencePage`.
    - **Duplicate-title check.** Search `title = "<H1>" AND type = page AND space = <KEY>`. If a page already has that title, STOP and ask whether to update that page (then step 4) or create anyway.
-   - Strip any local metadata HTML comment, the leading `# Title`, and any `DO NOT PUBLISH` blocks per the style guide.
+   - Strip any local metadata HTML comment, the leading `# Title`, and any `DO NOT PUBLISH` blocks per the runsheet rules.
    - Call `createConfluencePage` with:
      - `contentFormat: "markdown"`
      - `spaceId` (space key is accepted)

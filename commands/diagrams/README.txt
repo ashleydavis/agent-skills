@@ -33,6 +33,16 @@ The commands
                       Run it once to set up, and again after diagrams are added,
                       renamed or deleted.
 
+  /diagrams:render    Renders every Mermaid block in a markdown doc to a PNG, or an
+                      SVG with --format svg, for publishing the doc somewhere that
+                      shows images but leaves Mermaid as text, such as Confluence.
+                      Takes the markdown file and an optional output directory,
+                      which defaults to diagrams/ beside the doc. Each diagram goes
+                      into its own .mmd file, named after the heading above it, with
+                      its image beside it. It runs
+                      ~/agent-skills/scripts/render-mermaid-diagrams.sh, documented
+                      in ~/agent-skills/scripts/render-mermaid-diagrams.md.
+
 Two commands rather than one because they change at different rates. Diagrams are
 written a few at a time as the survey proceeds; the page is installed once and then
 only refreshed when the template improves. Splitting them also means a diagram
