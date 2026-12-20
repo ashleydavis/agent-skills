@@ -1,21 +1,9 @@
 # bootstrap.sh
 
-Installs the slash commands in this repo into Claude and Cursor.
+Run `./bootstrap.sh install` to set up all three tools.
 
-It symlinks `commands/` as `~/.claude/commands` and `~/.cursor/commands`. For example, `commands/plan/create.md` becomes `/plan:create`.
+Claude and Cursor link their commands directories to `commands/`. Where a directory already exists, the installer links missing entries inside it and preserves unrelated commands. A conflicting name stops installation.
 
-## Usage
+Codex gets one skill per Markdown file. For example, `~/.agents/skills/plan-create/command.md` links to `commands/plan/create.md`. The skill reads that file when you invoke `$plan-create`. Nested paths use hyphens.
 
-```sh
-./bootstrap.sh install
-```
-
-`install` is the only argument. Run with no argument, the script prints its usage.
-
-## What it does
-
-- Links `~/.claude/commands` and `~/.cursor/commands` to `commands/`. A link already pointing there is left as it is.
-- Replaces a directory of per-entry links into `commands/` with the single directory link.
-- Stops with an error when the target is a link to somewhere else, or a directory holding anything other than links into `commands/`.
-
-Changes in `commands/` show up at once, because the link points at the repo.
+Edits to linked files need no reinstall. Run the installer again for new command names. It leaves old entries in place after renames or deletions.
