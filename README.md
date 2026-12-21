@@ -26,6 +26,10 @@ Some commands read rule files from [agent-config](https://github.com/ashleydavis
 
 `/memory:run <command>` runs any command line program through `scripts/track-memory.sh`, which samples its memory every two seconds, stops it at an optional time limit, and draws a PNG graph. A run with no time limit runs until the command ends on its own. The script and its options are documented in [scripts/track-memory.md](scripts/track-memory.md); the command is described in `commands/memory/run.README.txt`.
 
+## System performance tracking
+
+`/performance/global/start` starts a background recording of CPU, system RAM, swap, GPU utilisation, VRAM, GPU power and, for a wrapped command, its process group memory, every five seconds. `/performance/global/graph` draws a PNG graph while the recording continues, and `/performance/global/end` stops the recording and draws the graph. The script and its options are documented in [scripts/track-system-performance.md](scripts/track-system-performance.md); the commands are described in `commands/performance/global/README.txt`.
+
 ## Review system
 
 The `/review:*` commands keep a checklist under `<repo>/docs/review`, one markdown file per package, app or library and one entry per function and global declaration. The scripts live in `review/` and are run from the repository being reviewed.
