@@ -1,6 +1,6 @@
 # agent-skills
 
-Personal commands for Claude, Cursor, and Codex.
+Personal slash commands for Claude and Cursor.
 
 ## Install
 
@@ -8,16 +8,16 @@ Personal commands for Claude, Cursor, and Codex.
 ./bootstrap.sh install
 ```
 
-Use `/plan:create` in Claude and Cursor or `$plan-create` in Codex. Start a new Codex session and type `$` to browse commands. All three tools use the same linked files. See [bootstrap.md](bootstrap.md).
+This symlinks `commands/` as `~/.claude/commands` and `~/.cursor/commands`. For example, in Claude, type `/huh` or `/plan:create`. See [bootstrap.md](bootstrap.md).
 
 Some commands read rule files from [agent-config](https://github.com/ashleydavis/agent-config) and assume it is checked out at `~/agent-config`.
 
 ## Layout
 
 ```
-├── commands/               # commands shared by Claude, Cursor and Codex
+├── commands/               # slash commands
 │   └── ...                 # nested dirs; other files are for commands to read
-│       └── *.md            # plan/create → /plan:create or $plan-create in Codex
+│       └── *.md            # plan/create → /plan:create
 ├── review/                 # the review system's scripts, used by the /review:* commands
 └── scripts/                # scripts the commands run, each documented by the .md beside it
 ```
