@@ -22,13 +22,11 @@ Some commands read rule files from [agent-config](https://github.com/ashleydavis
 └── scripts/                # scripts the commands run, each documented by the .md beside it
 ```
 
-## Memory tracking
+## Performance tracking
 
-`/memory:run <command>` runs any command line program through `scripts/track-memory.sh`, which samples its memory every two seconds, stops it at an optional time limit, and draws a PNG graph. A run with no time limit runs until the command ends on its own. The script and its options are documented in [scripts/track-memory.md](scripts/track-memory.md); the command is described in `commands/memory/run.README.txt`.
+The `/performance:system:*` commands record the whole machine's CPU, RAM, swap, GPU utilisation, VRAM and GPU power. The `/performance:process:*` commands record one process's CPU and memory. Each set has `run <command>` to record a command until it ends, `start` to record in the background, `graph` to draw the graph so far and `end` to stop the recording and draw the graph. Both write a CSV, a PNG graph and a log under `performance/system/` or `performance/process/` in the current directory.
 
-## System performance tracking
-
-`/performance/global/start` starts a background recording of CPU, system RAM, swap, GPU utilisation, VRAM, GPU power and, for a wrapped command, its process group memory, every five seconds. `/performance/global/graph` draws a PNG graph while the recording continues, and `/performance/global/end` stops the recording and draws the graph. The script and its options are documented in [scripts/track-system-performance.md](scripts/track-system-performance.md); the commands are described in `commands/performance/global/README.txt`.
+The scripts are in `scripts/performance/`, each documented by the `.md` beside it, starting with [scripts/performance/track-system-performance.md](scripts/performance/track-system-performance.md) and [scripts/performance/track-process-performance.md](scripts/performance/track-process-performance.md). The command indexes are `commands/performance/system/README.txt` and `commands/performance/process/README.txt`.
 
 ## Flash cards
 

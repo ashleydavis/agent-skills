@@ -1,11 +1,11 @@
-Draw the process performance graph from the samples collected so far, using `~/agent-skills/performance/process/track-process-performance.sh`.
+Draw the process performance graph from the samples recorded so far, using `~/agent-skills/scripts/performance/track-process-performance.sh`. The recording continues.
 
 Run:
 
 ```bash
-bash ~/agent-skills/performance/process/track-process-performance.sh --graph
+bash ~/agent-skills/scripts/performance/track-process-performance.sh --graph
 ```
 
-Pass `--out "<directory>"` when the recording is not the newest one under `process-performance/` in the current directory.
+Pass `--out "<directory>"` when the recording is not the newest one under `performance/process/` in the current directory.
 
-This leaves a running recording running. Report the PNG and CSV paths the script prints.
+Report the peaks and the CSV and PNG paths the script prints.
