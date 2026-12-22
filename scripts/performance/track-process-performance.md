@@ -47,7 +47,8 @@ Each recording directory holds:
 - `<name>.csv`: one row per sample with `timestamp`, `epoch_seconds`, `elapsed_seconds`, `cpu_pct`, `rss_mb`, `peak_rss_mb`, `vm_size_mb`, `threads`, `cpu_user_seconds` and `cpu_system_seconds`.
 - `<name>.png`: the graph. The top panel draws CPU in percent. The bottom panel draws RSS and peak RSS in MB.
 - `<name>.log`: everything the command wrote to stdout and stderr, for a command given after `--`.
-- `recorder.log` and the hidden state files of a `--start` recording, described in [track-performance.md](track-performance.md).
+
+Temporary recorder state and graph working files go under `/tmp/tracking/<random run id>/`, described in [track-performance.md](track-performance.md).
 
 The script ends by printing the exit status (for a command), the peak CPU and peak RSS, then the CSV, PNG and log paths. It exits with the command's own exit status, or 124 when the time limit stopped it.
 

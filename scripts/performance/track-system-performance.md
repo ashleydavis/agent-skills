@@ -43,7 +43,8 @@ Each recording directory holds:
 - `<name>.csv`: one row per sample with `timestamp`, `epoch_seconds`, `elapsed_seconds`, `cpu_pct`, `ram_used_mb`, `swap_used_mb`, `gpu_util_pct`, `vram_used_mb`, `gpu_power_w` and `group_rss_mb`. The GPU columns are empty without `nvidia-smi`. `group_rss_mb` is empty for `--start`.
 - `<name>.png`: the graph. The top panel draws CPU and GPU utilisation in percent. The bottom panel draws RAM used, VRAM used and the command's process group memory in MB.
 - `<name>.log`: everything the command wrote to stdout and stderr.
-- `recorder.log` and the hidden state files of a `--start` recording, described in [track-performance.md](track-performance.md).
+
+Temporary recorder state and graph working files go under `/tmp/tracking/<random run id>/`, described in [track-performance.md](track-performance.md).
 
 The script ends by printing the exit status (for a command), the peak of each graphed figure, then the CSV, PNG and log paths. It exits with the command's own exit status, or 124 when the time limit stopped it.
 

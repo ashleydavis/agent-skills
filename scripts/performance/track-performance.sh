@@ -74,6 +74,48 @@ check_whole_number() {
 }
 
 #
+# Creates a directory under /tmp/tracking with a random run id for temporary tracking files
+# such as recorder state and graph working files. Prints the directory path.
+#
+create_tracking_tmp_dir() {
+    if ! mkdir -p /tmp/tracking; then
+        echo "Could not create /tmp/tracking." >&2
+        return 1
+    fi
+    mktemp -d /tmp/tracking/XXXXXXXXXX
+}
+
+#
+# Prints the directory under /tmp/tracking that holds the background recording state for a
+# recording directory, choosing the newest match. Takes the recording directory path and
+# returns 0 when it prints a path or 1 when no match is present.
+#
+find_tracking_state_dir() {
+    local out_dir=$1
+    local candidate
+    local newest=""
+    local newest_time=0
+    local modified
+    for candidate in /tmp/tracking/*/; do
+        if [ ! -f "$candidate/.out-dir" ]; then
+            continue
+        fi
+        if [ "$(cat "$candidate/.out-dir")" != "$out_dir" ]; then
+            continue
+        fi
+        modified=$(stat -c %Y "$candidate/.out-dir" 2>/dev/null || echo 0)
+        if [ -z "$newest" ] || [ "$modified" -gt "$newest_time" ]; then
+            newest=${candidate%/}
+            newest_time=$modified
+        fi
+    done
+    if [ -z "$newest" ]; then
+        return 1
+    fi
+    printf '%s\n' "$newest"
+}
+
+#
 # Prints the directory a new recording goes in, named after the recording and the time it
 # started, so recordings sort by time and never overwrite each other.
 #
@@ -335,9 +377,9 @@ write_graph_svg() {
 
 #
 # Draws the CSV as the PNG graph. Takes the CSV and PNG paths, the recording name and the
-# interval. The SVG and the converter's files go in a work directory beside the PNG, which is
-# removed afterwards, so the recording directory keeps only the CSV, PNG and logs. Returns 1
-# and prints why when no PNG was drawn.
+# interval. The SVG and the converter's files go in a temporary directory under
+# /tmp/tracking/<random run id>, keeping the recording directory to the CSV, PNG and logs.
+# Returns 1 and prints why when no PNG was drawn.
 #
 render_graph() {
     local csv=$1
@@ -346,8 +388,8 @@ render_graph() {
     local interval=$4
     assert [ -n "$png" ]
     local work_dir
-    if ! work_dir=$(mktemp -d "$(dirname "$png")/.graph.XXXXXX"); then
-        echo "PNG not drawn: could not create a work directory beside $png." >&2
+    if ! work_dir=$(create_tracking_tmp_dir); then
+        echo "PNG not drawn: could not create a work directory under /tmp/tracking." >&2
         return 1
     fi
     local graph_status=0
@@ -358,7 +400,6 @@ render_graph() {
     else
         graph_status=1
     fi
-    rm -rf "$work_dir"
     return "$graph_status"
 }
 
@@ -580,8 +621,8 @@ record_running_process() {
 #
 # Starts the background recorder in its own session, so it keeps running after the shell that
 # started it exits. Takes the name, the recording directory, the interval and the target pid
-# (empty to record no process). The recording's settings go in files in the directory, where
-# --graph, --stop and the recorder read them.
+# (empty to record no process). The recording's settings and state go in a temporary
+# directory under /tmp/tracking, where --graph, --stop and the recorder read them.
 #
 start_background_recording() {
     local name=$1
@@ -590,16 +631,23 @@ start_background_recording() {
     local target_pid=$4
     assert [ -d "$out_dir" ]
     assert [ -f "$PERFORMANCE_SCRIPT" ]
-    printf '%s\n' "$CSV_HEADER" > "$out_dir/$name.csv"
-    printf '%s\n' "$name" > "$out_dir/.name"
-    printf '%s\n' "$interval" > "$out_dir/.interval"
-    if [ -n "$target_pid" ]; then
-        printf '%s\n' "$target_pid" > "$out_dir/.target-pid"
+    local state_dir
+    if ! state_dir=$(create_tracking_tmp_dir); then
+        echo "Could not create a temporary state directory for the recording." >&2
+        exit 1
     fi
-    setsid bash "$PERFORMANCE_SCRIPT" --sample-loop --out "$out_dir" > "$out_dir/recorder.log" 2>&1 &
-    printf '%s\n' "$!" > "$out_dir/.pid"
+    printf '%s\n' "$CSV_HEADER" > "$out_dir/$name.csv"
+    printf '%s\n' "$out_dir" > "$state_dir/.out-dir"
+    printf '%s\n' "$name" > "$state_dir/.name"
+    printf '%s\n' "$interval" > "$state_dir/.interval"
+    if [ -n "$target_pid" ]; then
+        printf '%s\n' "$target_pid" > "$state_dir/.target-pid"
+    fi
+    setsid bash "$PERFORMANCE_SCRIPT" --sample-loop --state-dir "$state_dir" > "$state_dir/recorder.log" 2>&1 &
+    printf '%s\n' "$!" > "$state_dir/.pid"
 
     echo "Recording started: $out_dir"
+    echo "Temporary state: $state_dir"
     if [ -n "$target_pid" ]; then
         echo "Recording process: $target_pid"
     fi
@@ -614,21 +662,24 @@ start_background_recording() {
 # for as long as the human is working.
 #
 run_sample_loop() {
-    local out_dir=$1
-    assert [ -f "$out_dir/.name" ]
-    assert [ -f "$out_dir/.interval" ]
+    local state_dir=$1
+    assert [ -f "$state_dir/.out-dir" ]
+    assert [ -f "$state_dir/.name" ]
+    assert [ -f "$state_dir/.interval" ]
+    local out_dir
+    out_dir=$(cat "$state_dir/.out-dir")
     local name
-    name=$(cat "$out_dir/.name")
+    name=$(cat "$state_dir/.name")
     local interval
-    interval=$(cat "$out_dir/.interval")
+    interval=$(cat "$state_dir/.interval")
     local target_pid=""
-    if [ -f "$out_dir/.target-pid" ]; then
-        target_pid=$(cat "$out_dir/.target-pid")
+    if [ -f "$state_dir/.target-pid" ]; then
+        target_pid=$(cat "$state_dir/.target-pid")
     fi
     local start_epoch
     start_epoch=$(date +%s)
     trap 'exit 0' TERM INT
-    while [ ! -f "$out_dir/.stop" ]; do
+    while [ ! -f "$state_dir/.stop" ]; do
         if ! write_sample_row "$out_dir/$name.csv" "$target_pid" "$start_epoch"; then
             echo "Process $target_pid exited. The recording ended."
             return 0
@@ -639,19 +690,21 @@ run_sample_loop() {
 
 #
 # Stops the background recorder of a recording directory, waiting for it to exit so the CSV
-# is complete before the graph is drawn. Takes the recording directory.
+# is complete before the graph is drawn. Takes the recording directory and its temporary
+# state directory.
 #
 stop_background_recording() {
     local out_dir=$1
-    assert [ -d "$out_dir" ]
-    if [ ! -f "$out_dir/.pid" ]; then
+    local state_dir=$2
+    assert [ -d "$state_dir" ]
+    if [ ! -f "$state_dir/.pid" ]; then
         echo "The recording in $out_dir was already stopped."
         return 0
     fi
     local recorder_pid
-    recorder_pid=$(cat "$out_dir/.pid")
+    recorder_pid=$(cat "$state_dir/.pid")
     assert [ -n "$recorder_pid" ]
-    touch "$out_dir/.stop"
+    touch "$state_dir/.stop"
     if kill -0 "$recorder_pid" 2>/dev/null; then
         kill -TERM "$recorder_pid"
         local waited=0
@@ -665,7 +718,7 @@ stop_background_recording() {
             waited=$((waited + 1))
         done
     fi
-    rm -f "$out_dir/.pid" "$out_dir/.stop"
+    rm -f "$state_dir/.pid" "$state_dir/.stop"
     echo "Recording stopped: $out_dir"
 }
 
@@ -680,16 +733,17 @@ finish_background_recording() {
     if [ "$mode" != "stop" ]; then
         assert [ "$mode" = "graph" ]
     fi
-    if [ ! -f "$out_dir/.name" ]; then
-        echo "$out_dir is not a recording made with --start." >&2
+    local state_dir
+    if ! state_dir=$(find_tracking_state_dir "$out_dir"); then
+        echo "No temporary state found for $out_dir under /tmp/tracking. Start a recording with --start." >&2
         exit 2
     fi
     local name
-    name=$(cat "$out_dir/.name")
+    name=$(cat "$state_dir/.name")
     local interval
-    interval=$(cat "$out_dir/.interval")
+    interval=$(cat "$state_dir/.interval")
     if [ "$mode" = "stop" ]; then
-        stop_background_recording "$out_dir"
+        stop_background_recording "$out_dir" "$state_dir"
     fi
     local graph_status=0
     if ! render_graph "$out_dir/$name.csv" "$out_dir/$name.png" "$name" "$interval"; then
@@ -718,10 +772,11 @@ run_performance_tracking() {
     local timeout=""
     local out_dir=""
     local name=""
+    local state_dir=""
     local has_command=0
     while [ "$#" -gt 0 ]; do
         case "$1" in
-            --pid|--interval|--timeout|--out|--name)
+            --pid|--interval|--timeout|--out|--name|--state-dir)
                 if [ "$#" -lt 2 ]; then
                     fail_usage "$1 needs a value."
                 fi
@@ -743,6 +798,9 @@ run_performance_tracking() {
                         ;;
                     --name)
                         name=$2
+                        ;;
+                    --state-dir)
+                        state_dir=$2
                         ;;
                 esac
                 shift 2
@@ -788,6 +846,9 @@ run_performance_tracking() {
             fail_usage "Give a command after --, or one of --start, --graph and --stop."
         fi
     fi
+    if [ -n "$state_dir" ] && [ "$mode" != "sample-loop" ]; then
+        fail_usage "--state-dir is used only by the background recorder."
+    fi
 
     if [ -n "$interval" ]; then
         check_whole_number --interval "$interval"
@@ -810,8 +871,8 @@ run_performance_tracking() {
 
     case "$mode" in
         sample-loop)
-            assert [ -n "$out_dir" ]
-            run_sample_loop "$out_dir"
+            assert [ -n "$state_dir" ]
+            run_sample_loop "$state_dir"
             return 0
             ;;
         graph|stop)
