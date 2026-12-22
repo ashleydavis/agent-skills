@@ -30,6 +30,10 @@ Some commands read rule files from [agent-config](https://github.com/ashleydavis
 
 `/performance/global/start` starts a background recording of CPU, system RAM, swap, GPU utilisation, VRAM, GPU power and, for a wrapped command, its process group memory, every five seconds. `/performance/global/graph` draws a PNG graph while the recording continues, and `/performance/global/end` stops the recording and draws the graph. The script and its options are documented in [scripts/track-system-performance.md](scripts/track-system-performance.md); the commands are described in `commands/performance/global/README.txt`.
 
+## Flash cards
+
+The `/flash:*` commands keep sets of flash cards and schedule each card the way Anki does: a card recalled well comes back after longer gaps, and a card forgotten comes back the same day. `/flash:random` shows a card's title, takes your description of it, then shows the recorded description and grades your answer. The scripts are in `scripts/flash-cards/`, and the set format is [scripts/flash-cards/flash-card-set-format.md](scripts/flash-cards/flash-card-set-format.md). The command index is `commands/flash/README.txt`.
+
 ## Review system
 
 The `/review:*` commands keep a checklist under `<repo>/docs/review`, one markdown file per package, app or library and one entry per function and global declaration. The scripts live in `review/` and are run from the repository being reviewed.

@@ -1,0 +1,15 @@
+Finding the flash card set
+
+A flash card set is a directory holding cards.md, in the format described in
+~/agent-skills/scripts/flash-cards/flash-card-set-format.md. Use the first of
+these that gives a set directory:
+
+1. A directory given after the command.
+2. The set used earlier in this conversation.
+3. A flash card set directory named in the project's CLAUDE.md or AGENTS.md.
+
+When none of them gives one, ask the human for the set directory, in one
+sentence, and wait.
+
+A path written with ~/ is expanded to the home directory before it is passed to
+a script.
