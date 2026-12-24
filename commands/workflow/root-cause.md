@@ -6,6 +6,12 @@ description: Find, prove and capture the evidence of the root cause of a failed 
 
 What counts as evidence, and what does not, is in `~/agent-config/rules/evidence.md`. Read it before collecting, judging or reporting evidence.
 
+Before doing anything else, confirm that the argument names an actual failed workflow run or job and that a failed run exists. If there is no failed workflow, or the argument describes a local script, bug or other non-workflow problem, stop and reply:
+
+I can't find a failing workflow.
+
+Do not create a worktree, commit, push or run any experiment when there is no failed workflow to investigate.
+
 The human gives you a failed workflow: `$ARGUMENTS` (a run, a job in a run, or a workflow's page). Find the root cause of the failure, prove it, and capture the evidence. Do not fix it.
 
 ## 1. Print the goal and stop
