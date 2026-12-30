@@ -8,7 +8,7 @@ Gather context in priority order, stopping as soon as you have enough to write a
 
 Then produce two things:
 
-**Commit message** - one short line, plain English, past tense (e.g. "Added", "Fixed", "Removed", "Updated"), no period at the end. Should convey the intent of the change, not just describe what files changed. Keep it under 72 characters.
+**Commit message** - one short line, plain English, no period at the end. It conveys the intent of the change, not just what files changed. The subject says what is different after the commit, in words that make sense to someone who never saw the work. Use the past tense only for a one-off action, such as "Removed the machine id". Never use it for something that keeps happening: "Now running checks in parallel", not "Ran checks in parallel", which reads as if the checks were run once. Before showing the subject, read it on its own. If it could mean something else, rewrite it.
 
 **Jira ticket prefix** - only if a single Jira ticket key is **obvious** (for example the branch is clearly named with it, or the user stated it in this conversation). Prefix the commit message with that key and a colon, for example `PROJ-1234: Fixed the flaky login retry`. Detect keys like `PROJ-1234` (uppercase project key, hyphen, digits). If the message already starts with that ticket prefix, do not duplicate it. **Do not infer, guess, or pick among candidates.** If the ticket is unclear, missing, or there are multiple plausible keys, omit the prefix.
 
